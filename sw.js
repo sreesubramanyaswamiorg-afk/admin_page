@@ -1,11 +1,14 @@
-const CACHE_NAME = "temple-poster-user-v10";
+const CACHE_NAME = "temple-poster-user-v11";
 const ASSETS = [
   "./",
   "./index.html",
   "./user.html",
   "./user.js",
+  "./admin.html",
+  "./app.js",
   "./styles.css",
   "./manifest.json",
+  "./manifest-admin.json",
   "./assets/Logo_temple_trans.png",
   "./assets/Temple_sideview.jpg",
   "./assets/templates/tmpnotice_img.jpg",
@@ -16,7 +19,9 @@ const ASSETS = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.all(ASSETS.map((url) => cache.add(url).catch(() => {})))
+    ).then(() => self.skipWaiting())
   );
 });
 
