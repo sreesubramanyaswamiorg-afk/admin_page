@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Temple Poster Creator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chilanka&family=Cinzel:wght@600;700;800&family=Gayathri:wght@400;700&family=Manjari:wght@400;700&family=Noto+Sans+Malayalam:wght@400;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-icon" aria-hidden="true">🪔</span>
+      <div>
+        <h1>Temple Poster Creator</h1>
+        <p>Future-ready notice &amp; festival poster maker (no code edits needed)</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button type="button" id="btnReset" class="btn btn-ghost" title="Reset to default template">Reset</button>
+      <button type="button" id="btnPrint" class="btn btn-ghost" title="Print or Save as PDF via browser">Print</button>
+      <button type="button" id="btnDownloadJpg" class="btn btn-secondary">Download JPG</button>
+      <button type="button" id="btnDownloadPng" class="btn btn-primary">Download PNG</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="controls-panel" aria-label="Poster customization controls">
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="tab-program" role="tab" aria-selected="true">Programs</button>
+        <button type="button" class="tab-btn" data-tab="tab-identity" role="tab" aria-selected="false">Logo &amp; Temple</button>
+        <button type="button" class="tab-btn" data-tab="tab-design" role="tab" aria-selected="false">Theme &amp; Size</button>
+        <button type="button" class="tab-btn" data-tab="tab-footer" role="tab" aria-selected="false">Priests &amp; QR</button>
+      </div>
+
+      <!-- TAB 1: PROGRAMS & DYNAMIC CATALOG -->
+      <section id="tab-program" class="tab-content active">
+        <div class="card-box">
+          <div class="field-header">
+            <label for="programSelect">Select Program (or Add New)</label>
+            <div class="inline-btns">
+              <button type="button" id="btnAddProgram" class="btn btn-small">+ New Program</button>
+              <button type="button" id="btnDeleteProgram" class="btn btn-small btn-danger-outline" title="Delete selected program">Delete</button>
+            </div>
+          </div>
+          <select id="programSelect"></select>
+          <div class="field">
+            <label for="programLabel">Program Name in Dropdown</label>
+            <input type="text" id="programLabel" placeholder="e.g., Print 1 - Thaipooya Mahotsavam" />
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-header">
+            <label for="programTitle">Poster Main Title</label>
+            <label class="checkbox-inline">
+              <input type="checkbox" id="showProgramTitle" checked />
+              <span>Show</span>
+            </label>
+          </div>
+          <textarea id="programTitle" rows="2" placeholder="e.g., തൈപ്പൂയ മഹോത്സവം"></textarea>
+          <div class="range-row">
+            <span>Title Size</span>
+            <input type="range" id="titleSize" min="26" max="72" value="44" />
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-header">
+            <label for="programSubtitle">Event Description / Tagline</label>
+            <label class="checkbox-inline">
+              <input type="checkbox" id="showProgramSubtitle" checked />
+              <span>Show</span>
+            </label>
+          </div>
+          <textarea id="programSubtitle" rows="2" placeholder="e.g., വിശേഷാൽ പൂജയും ദീപാരാധനയും"></textarea>
+          <div class="range-row">
+            <span>Size</span>
+            <input type="range" id="subtitleSize" min="14" max="36" value="22" />
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-header">
+            <label>Date &amp; Time</label>
+            <label class="checkbox-inline">
+              <input type="checkbox" id="showDateTime" checked />
+              <span>Show</span>
+            </label>
+          </div>
+          <div class="two-col">
+            <div class="field">
+              <label for="eventDate">Date</label>
+              <input type="date" id="eventDate" />
+            </div>
+            <div class="field">
+              <label for="eventTime">Time</label>
+              <input type="text" id="eventTime" placeholder="e.g., വൈകുന്നേരം 5:30 – 8:30" />
+            </div>
+          </div>
+          <div class="range-row">
+            <span>Date/Time Size</span>
+            <input type="range" id="dateTimeSize" min="14" max="36" value="23" />
+          </div>
+          <div class="field" style="margin-top:4px;">
+            <label for="dateTimeStyle">Date &amp; Time Style</label>
+            <select id="dateTimeStyle">
+              <option value="ribbon">Ornate Gold-Bordered Ribbon</option>
+              <option value="outline">Classic Double Outline</option>
+              <option value="plain">Plain Text with Dividers</option>
+              <option value="pill">Solid Pill</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-header">
+            <label for="malayalamDate">Malayalam Year / Month / Star</label>
+            <label class="checkbox-inline">
+              <input type="checkbox" id="showMalayalamDate" checked />
+              <span>Include in Poster</span>
+            </label>
+          </div>
+          <div class="upload-row">
+            <input type="text" id="malayalamDate" placeholder="e.g., കൊല്ലവർഷം 1202 • മകരം 15 • പൂയം നക്ഷത്രം" style="flex:1" />
+            <button type="button" id="btnAutoMalayalam" class="btn btn-small" title="Recalculate from Date">Auto</button>
+          </div>
+          <div class="ml-picker-grid">
+            <select id="mlYear" title="Kollavarsham Year"></select>
+            <select id="mlMonth" title="Malayalam Month"></select>
+            <select id="mlDay" title="Malayalam Day"></select>
+            <select id="mlStar" title="Nakshatram (Star)"></select>
+          </div>
+          <div class="range-row">
+            <span>Size</span>
+            <input type="range" id="malayalamDateSize" min="14" max="36" value="22" />
+          </div>
+        </div>
+
+        <hr class="divider" />
+
+        <!-- PER-PROGRAM BACKGROUND -->
+        <div class="field">
+          <div class="field-header">
+            <label for="templateSelect">Background Template</label>
+            <div class="inline-btns">
+              <label class="btn btn-small file-btn" title="Upload and save a new background template">
+                + Add
+                <input type="file" id="programBgUpload" accept="image/*" hidden />
+              </label>
+              <button type="button" id="btnDeleteTemplate" class="btn btn-small btn-danger-outline" title="Delete selected custom template">Delete</button>
+              <button type="button" id="btnClearProgramBg" class="btn btn-small btn-ghost">Solid</button>
+            </div>
+          </div>
+          <select id="templateSelect"></select>
+          <div class="two-col">
+            <div class="field">
+              <label for="programInkMode">Text Ink Style</label>
+              <select id="programInkMode">
+                <option value="dark">Parchment Dark Ink</option>
+                <option value="light">Light Gold Ink</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="programBgOverlay">BG Dim / Contrast</label>
+              <input type="range" id="programBgOverlay" min="0" max="80" value="0" />
+            </div>
+          </div>
+          <span class="micro-hint">Uses the Scroll template by default. Click + Add Template to save more backgrounds for future programs.</span>
+        </div>
+
+        <hr class="divider" />
+
+        <!-- EDITABLE SECTION HEADING + SCHEDULE / HEADINGS -->
+        <div class="field">
+          <div class="field-header">
+            <label for="scheduleHeading">Schedule Section</label>
+            <label class="checkbox-inline">
+              <input type="checkbox" id="showSchedule" checked />
+              <span>Show</span>
+            </label>
+          </div>
+          <input type="text" id="scheduleHeading" placeholder="e.g., പ്രോഗ്രാം വിവരങ്ങൾ" />
+          <div class="range-row">
+            <span>Schedule Size</span>
+            <input type="range" id="scheduleSize" min="14" max="32" value="19" />
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-header">
+            <label>Schedule Items &amp; Subheadings</label>
+            <div class="inline-btns">
+              <button type="button" id="btnAddHeading" class="btn btn-small">+ Heading</button>
+              <button type="button" id="btnAddSchedule" class="btn btn-small">+ Item</button>
+            </div>
+          </div>
+          <div id="scheduleList" class="schedule-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: LOGO & TEMPLE (PERSISTENT ACROSS PROGRAMS) -->
+      <section id="tab-identity" class="tab-content">
+        <div class="micro-hint">Logo and Temple Side image stay the same across all programs.</div>
+
+        <div class="field">
+          <div class="field-header">
+            <label for="invocation">Top Invocation / Blessing</label>
+            <label class="checkbox-inline">
+              <input type="checkbox" id="showInvocation" checked />
+              <span>Show</span>
+            </label>
+          </div>
+          <input type="text" id="invocation" placeholder="e.g., ഓം ശരവണ ഭവ" />
+          <div class="range-row">
+            <span>Size</span>
+            <input type="range" id="invocationSize" min="14" max="36" value="22" />
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-header">
+            <label for="templeName">Temple Name</label>
+            <label class="checkbox-inline">
+              <input type="checkbox" id="showTempleName" checked />
+              <span>Show</span>
+            </label>
+          </div>
+          <input type="text" id="templeName" placeholder="e.g., ഇറമ്പമൺ ശ്രീ സുബ്രഹ്മണ്യ സ്വാമി ക്ഷേത്രം" />
+          <div class="range-row">
+            <span>Name Size</span>
+            <input type="range" id="templeNameSize" min="18" max="48" value="29" />
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-header">
+            <label for="templeLocation">Location / Subheading</label>
+            <label class="checkbox-inline">
+              <input type="checkbox" id="showTempleLocation" checked />
+              <span>Show</span>
+            </label>
+          </div>
+          <input type="text" id="templeLocation" placeholder="e.g., ഇറമ്പമൺ" />
+          <div class="range-row">
+            <span>Size</span>
+            <input type="range" id="locationSize" min="14" max="34" value="20" />
+          </div>
+        </div>
+
+        <hr class="divider" />
+
+        <div class="field">
+          <div class="field-header">
+            <label for="logoUpload">Temple Logo</label>
+            <label class="checkbox-inline">
+              <input type="checkbox" id="showLogo" checked />
+              <span>Show</span>
+            </label>
+          </div>
+          <div class="upload-row">
+            <input type="file" id="logoUpload" accept="image/*" />
+            <button type="button" id="btnPresetLogo" class="btn btn-small">Use Default Logo</button>
+          </div>
+          <div class="two-col">
+            <div class="field">
+              <label for="logoShape">Logo Frame</label>
+              <select id="logoShape">
+                <option value="none">Original (No Frame)</option>
+                <option value="rounded">Rounded Box</option>
+                <option value="circle">Circle</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="logoZoom">Logo Zoom</label>
+              <input type="range" id="logoZoom" min="100" max="200" value="100" />
+            </div>
+          </div>
+          <div class="two-col">
+            <div class="field">
+              <label for="logoWidth">Logo Width</label>
+              <input type="range" id="logoWidth" min="60" max="320" value="160" />
+            </div>
+            <div class="field">
+              <label for="logoHeight">Logo Height</label>
+              <input type="range" id="logoHeight" min="50" max="260" value="120" />
+            </div>
+          </div>
+          <div class="two-col">
+            <div class="field">
+              <label for="logoCropX">Logo Pan X</label>
+              <input type="range" id="logoCropX" min="-50" max="50" value="0" />
+            </div>
+            <div class="field">
+              <label for="logoCropY">Logo Pan Y</label>
+              <input type="range" id="logoCropY" min="-50" max="50" value="0" />
+            </div>
+          </div>
+        </div>
+
+        <hr class="divider" />
+
+        <div class="field">
+          <div class="field-header">
+            <label for="heroUpload">Temple Side / Main Photo</label>
+            <label class="checkbox-inline">
+              <input type="checkbox" id="showHero" checked />
+              <span>Show</span>
+            </label>
+          </div>
+          <div class="upload-row">
+            <input type="file" id="heroUpload" accept="image/*" />
+          </div>
+          <div class="preset-chips" id="heroPresets">
+            <button type="button" class="chip" data-src="assets/Temple_sideview.jpg">Temple Side</button>
+          </div>
+          <div class="two-col">
+            <div class="field">
+              <label for="heroShape">Photo Frame Shape</label>
+              <select id="heroShape">
+                <option value="arch">Temple Arch</option>
+                <option value="rounded">Rounded Card</option>
+                <option value="circle">Circle</option>
+                <option value="banner">Wide Banner</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="heroZoom">Photo Zoom</label>
+              <input type="range" id="heroZoom" min="100" max="200" value="105" />
+            </div>
+          </div>
+          <div class="two-col">
+            <div class="field">
+              <label for="heroWidth">Horizontal Size (Width)</label>
+              <input type="range" id="heroWidth" min="40" max="100" value="85" />
+            </div>
+            <div class="field">
+              <label for="heroHeight">Vertical Size (Height)</label>
+              <input type="range" id="heroHeight" min="100" max="460" value="225" />
+            </div>
+          </div>
+          <div class="two-col">
+            <div class="field">
+              <label for="heroCropX">Horizontal Crop (Pan X)</label>
+              <input type="range" id="heroCropX" min="-50" max="50" value="0" />
+            </div>
+            <div class="field">
+              <label for="heroCropY">Vertical Crop (Pan Y)</label>
+              <input type="range" id="heroCropY" min="-50" max="50" value="0" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: THEME & SIZE -->
+      <section id="tab-design" class="tab-content">
+        <div class="field">
+          <label for="posterSize">Poster Size</label>
+          <select id="posterSize">
+            <option value="story">WhatsApp Status / Story (1080 × 1920)</option>
+            <option value="square">Square Post (1080 × 1080)</option>
+            <option value="a4">A4 / A5 Print Portrait (1240 × 1754)</option>
+            <option value="custom">Custom Size (px)</option>
+          </select>
+          <div id="customSizeRow" class="two-col" style="display:none; margin-top:6px;">
+            <input type="number" id="customWidth" min="400" max="4000" value="1080" placeholder="Width" />
+            <input type="number" id="customHeight" min="400" max="4000" value="1920" placeholder="Height" />
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-header">
+            <label for="colorTheme">Color Theme</label>
+            <label class="checkbox-inline">
+              <input type="checkbox" id="useCustomColors" />
+              <span>Custom Colors</span>
+            </label>
+          </div>
+          <select id="colorTheme">
+            <option value="maroon_gold">Temple Maroon &amp; Gold</option>
+            <option value="saffron_cream">Saffron &amp; Sandal Cream</option>
+            <option value="peacock_gold">Peacock Blue &amp; Gold</option>
+            <option value="ivory_vermilion">Classic Ivory &amp; Vermilion</option>
+          </select>
+          <div id="customColorsRow" class="two-col" style="display:none; margin-top:6px;">
+            <div class="field">
+              <label for="customAccent">Accent / Heading</label>
+              <input type="color" id="customAccent" value="#7c1d13" />
+            </div>
+            <div class="field">
+              <label for="customText">Body Text</label>
+              <input type="color" id="customText" value="#2a1205" />
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="fontFamily">Font Family</label>
+          <select id="fontFamily">
+            <option value="Noto Sans Malayalam">Noto Sans Malayalam (Clean)</option>
+            <option value="Gayathri">Gayathri (Modern Display)</option>
+            <option value="Manjari">Manjari (Soft Traditional)</option>
+            <option value="Chilanka">Chilanka (Handwritten)</option>
+            <option value="Cinzel">Cinzel (Classic Serif)</option>
+            <option value="Playfair Display">Playfair Display (Editorial)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="textScale">Overall Text Size</label>
+          <div class="range-row">
+            <span>75%</span>
+            <input type="range" id="textScale" min="75" max="135" value="100" />
+            <span>135%</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="elementSpacing">Spacing Between Sections</label>
+          <div class="range-row">
+            <span>Tight</span>
+            <input type="range" id="elementSpacing" min="2" max="36" value="10" />
+            <span>Wide</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="lineSpacing">Line Spacing</label>
+          <div class="range-row">
+            <span>1.0×</span>
+            <input type="range" id="lineSpacing" min="100" max="165" value="125" />
+            <span>1.65×</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-header">
+            <label class="checkbox-inline">
+              <input type="checkbox" id="showWatermark" checked />
+              <span>Mandala Watermark</span>
+            </label>
+          </div>
+          <div class="range-row">
+            <span>Opacity</span>
+            <input type="range" id="watermarkOpacity" min="2" max="30" value="8" />
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-header">
+            <label class="checkbox-inline">
+              <input type="checkbox" id="showCornerLamps" checked />
+              <span>Hanging Temple Bells</span>
+            </label>
+          </div>
+          <div class="range-row">
+            <span>Bell Size</span>
+            <input type="range" id="bellSize" min="50" max="180" value="115" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="checkbox-inline">
+            <input type="checkbox" id="showDividers" checked />
+            <span>Ornamental Title Dividers</span>
+          </label>
+        </div>
+
+        <div class="field">
+          <label class="checkbox-inline">
+            <input type="checkbox" id="showBorder" />
+            <span>Show Outer Double Border</span>
+          </label>
+        </div>
+
+        <hr class="divider" />
+
+        <div class="card-box">
+          <div class="field-header">
+            <label class="checkbox-inline">
+              <input type="checkbox" id="enableDragMode" />
+              <span>Enable Select, Move &amp; Group</span>
+            </label>
+          </div>
+          <span class="micro-hint" id="dragStatusHint">Tick to click &amp; drag any item on the poster. Shift+Click to select multiple items to group.</span>
+          <div class="inline-btns">
+            <button type="button" id="btnGroupSelected" class="btn btn-small" disabled>Group</button>
+            <button type="button" id="btnUngroupSelected" class="btn btn-small" disabled>Ungroup</button>
+            <button type="button" id="btnLockSelected" class="btn btn-small" disabled>Lock</button>
+            <button type="button" id="btnResetPositions" class="btn btn-small btn-ghost">Reset Positions</button>
+          </div>
+          <div id="selectedInspector" class="selected-inspector" style="display:none;"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: PRIESTS & QR -->
+      <section id="tab-footer" class="tab-content">
+        <div class="field">
+          <div class="field-header">
+            <label for="priestsText">Thanthri / Melshanthi</label>
+            <label class="checkbox-inline">
+              <input type="checkbox" id="showPriests" checked />
+              <span>Show</span>
+            </label>
+          </div>
+          <input type="text" id="priestsText" placeholder="e.g., തന്ത്രി: ... | മേൽശാന്തി: ..." />
+          <div class="range-row">
+            <span>Size</span>
+            <input type="range" id="priestsSize" min="12" max="30" value="19" />
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-header">
+            <label for="footerText">Committee / Contact / Venue</label>
+            <label class="checkbox-inline">
+              <input type="checkbox" id="showFooter" checked />
+              <span>Show</span>
+            </label>
+          </div>
+          <textarea id="footerText" rows="2" placeholder="e.g., ക്ഷേത്ര ദേവസ്വം കമ്മിറ്റി • ഫോൺ: +91 98765 43210"></textarea>
+          <div class="range-row">
+            <span>Size</span>
+            <input type="range" id="footerSize" min="12" max="30" value="19" />
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-header">
+            <label for="creditText">Bottom Credit / Ad Line</label>
+            <label class="checkbox-inline">
+              <input type="checkbox" id="showCredit" checked />
+              <span>Show</span>
+            </label>
+          </div>
+          <input type="text" id="creditText" placeholder="Designed by Trinity Webworks • For inquiries: trinitywebworks.dev@gmail.com" />
+        </div>
+
+        <hr class="divider" />
+
+        <div class="field">
+          <div class="field-header">
+            <label for="qrUpload">UPI / Donation QR Code</label>
+            <div class="inline-btns">
+              <label class="checkbox-inline">
+                <input type="checkbox" id="showQr" checked />
+                <span>Show</span>
+              </label>
+              <button type="button" id="btnClearQr" class="btn btn-small btn-ghost">Remove</button>
+            </div>
+          </div>
+          <input type="file" id="qrUpload" accept="image/*" />
+        </div>
+
+        <div class="field">
+          <label for="qrLabel">Donation QR Caption</label>
+          <input type="text" id="qrLabel" placeholder="e.g., വഴിപാട് / സംഭാവന" />
+        </div>
+
+        <hr class="divider" />
+
+        <div class="card-box">
+          <div class="field-header">
+            <label for="socialQrHeading">Social Update QRs (WP / FB / Insta)</label>
+            <label class="checkbox-inline">
+              <input type="checkbox" id="showSocialQr" checked />
+              <span>Show</span>
+            </label>
+          </div>
+          <input type="text" id="socialQrHeading" placeholder="e.g., കൂടുതൽ വിവരങ്ങൾക്ക്" />
+          <div class="range-row">
+            <span>Heading Size</span>
+            <input type="range" id="socialQrHeadingSize" min="14" max="36" value="22" />
+          </div>
+          <div class="range-row">
+            <span>Heading Gap</span>
+            <input type="range" id="socialQrHeadGap" min="4" max="40" value="14" />
+          </div>
+          <div class="range-row">
+            <span>QR Size</span>
+            <input type="range" id="socialQrSize" min="60" max="150" value="100" />
+          </div>
+          <div class="field-header">
+            <label for="socialQrLabelSize">QR Labels</label>
+            <label class="checkbox-inline">
+              <input type="checkbox" id="showSocialQrLabels" checked />
+              <span>Show</span>
+            </label>
+          </div>
+          <div class="range-row">
+            <span>Label Size</span>
+            <input type="range" id="socialQrLabelSize" min="12" max="28" value="18" />
+          </div>
+          <div class="range-row">
+            <span>Label Gap</span>
+            <input type="range" id="socialQrLabelGap" min="4" max="36" value="14" />
+          </div>
+          <div class="range-row">
+            <span>QR Spacing</span>
+            <input type="range" id="socialQrGap" min="12" max="80" value="36" />
+          </div>
+
+          <!-- WhatsApp -->
+          <div class="field">
+            <div class="field-header">
+              <label for="waQrLabel">1. WhatsApp QR</label>
+              <div class="inline-btns">
+                <label class="checkbox-inline"><input type="checkbox" id="waQrShow" checked /><span>Show</span></label>
+                <button type="button" id="btnDefaultWaQr" class="btn btn-small">Default</button>
+                <button type="button" id="btnClearWaQr" class="btn btn-small btn-ghost">Remove</button>
+              </div>
+            </div>
+            <input type="text" id="waQrLabel" placeholder="e.g., വാട്സ്ആപ്പ്" />
+            <div class="qr-preview-row">
+              <img id="waQrPreview" class="qr-thumb" alt="WhatsApp QR" />
+              <input type="file" id="waQrUpload" accept="image/*" />
+            </div>
+          </div>
+
+          <!-- Facebook -->
+          <div class="field">
+            <div class="field-header">
+              <label for="fbQrLabel">2. Facebook QR</label>
+              <div class="inline-btns">
+                <label class="checkbox-inline"><input type="checkbox" id="fbQrShow" checked /><span>Show</span></label>
+                <button type="button" id="btnDefaultFbQr" class="btn btn-small">Default</button>
+                <button type="button" id="btnClearFbQr" class="btn btn-small btn-ghost">Remove</button>
+              </div>
+            </div>
+            <input type="text" id="fbQrLabel" placeholder="e.g., ഫേസ്ബുക്ക്" />
+            <div class="qr-preview-row">
+              <img id="fbQrPreview" class="qr-thumb" alt="Facebook QR" />
+              <input type="file" id="fbQrUpload" accept="image/*" />
+            </div>
+          </div>
+
+          <!-- Instagram -->
+          <div class="field">
+            <div class="field-header">
+              <label for="igQrLabel">3. Instagram QR</label>
+              <div class="inline-btns">
+                <label class="checkbox-inline"><input type="checkbox" id="igQrShow" checked /><span>Show</span></label>
+                <button type="button" id="btnDefaultIgQr" class="btn btn-small">Default</button>
+                <button type="button" id="btnClearIgQr" class="btn btn-small btn-ghost">Remove</button>
+              </div>
+            </div>
+            <input type="text" id="igQrLabel" placeholder="e.g., ഇൻസ്റ്റാഗ്രാം" />
+            <div class="qr-preview-row">
+              <img id="igQrPreview" class="qr-thumb" alt="Instagram QR" />
+              <input type="file" id="igQrUpload" accept="image/*" />
+            </div>
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <section class="preview-panel" aria-label="Live poster preview">
+      <div class="preview-toolbar">
+        <span id="dimensionsBadge" class="badge">1080 × 1920 px</span>
+        <span class="hint">Live preview matches downloaded PNG/JPG</span>
+      </div>
+      <div class="canvas-stage">
+        <canvas id="posterCanvas"></canvas>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
